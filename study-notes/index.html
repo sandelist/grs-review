@@ -22,7 +22,14 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 @media(max-width:520px){.page{padding:0 14px}nav{margin-top:12px}.tab{font-size:14px;padding:14px 1px 17px}main{padding-top:22px;padding-bottom:48px}h1{font-size:20px}.top{margin-bottom:14px}.controls{gap:5px}summary{gap:8px;padding:16px 0}.index{min-width:37px;font-size:15px}.name{font-size:15px}.name-en{font-size:12px}.answer-area,.paper-body{padding:0 2px 24px}.question,.model,.plan-copy,.material{font-size:15px}.action,.language{padding:7px 9px;font-size:12px;min-height:36px}}
 @media print{body{background:#fff;color:#000}.page{max-width:none;padding:0}nav,.controls,.arrow{display:none}main{padding:0}.name-en,.date,.paper-meta,.mark,.material h3,.answer-toggle>summary{color:#333}.answer-toggle{border-color:#bbb}details{border-color:#bbb}.plan-cols{grid-template-columns:1fr}.plan-copy,.material,.question,.model{font-size:11pt}.item[open]>.answer-area{display:block}.item:not([open]){display:none}.answer-toggle:not([open]){display:none}summary{break-after:avoid}.block{border-color:#bbb}}
 .start-exam{display:inline-block;background:var(--gold);color:var(--blue);border:0;border-radius:3px;padding:12px 22px;font-weight:700;font-size:16px;min-height:46px;cursor:pointer}@media print{.start-exam{display:none}}
-.version-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid var(--line)}.version-status{color:var(--soft);font-size:13px;font-weight:650}.version-switch{color:var(--gold);border-color:var(--gold)}.version-switch[aria-pressed="true"]{background:var(--gold);color:var(--blue)}@media print{.version-switch{display:none}.version-status{color:#333}}
+.version-bar{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:0 0 20px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.version-switch{color:var(--soft);border-color:var(--line);min-width:74px}.version-switch+.version-switch{border-left:0}.version-switch[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--blue);font-weight:700}
+.compare-group+.compare-group{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}.compare-language{font-size:17px;font-weight:650;color:var(--gold);margin:0 0 15px}
+.compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.compare-pair>.plan-copy+.plan-copy{border-left:1px solid var(--line);padding-left:24px}
+.compare-label{font-size:14px;font-weight:700;color:var(--gold);padding:0 0 10px;border-bottom:1px solid var(--line);margin:0 0 16px}
+@media(max-width:700px){.compare-pair{grid-template-columns:1fr;gap:22px}.compare-pair>.plan-copy+.plan-copy{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px}.compare-language{font-size:16px}}
+@media print{.version-bar{display:none}.compare-label,.compare-language{color:#333}.compare-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-pair>.plan-copy+.plan-copy{border-top:0;border-left:1px solid #bbb;padding-top:0;padding-left:12px}}
 </style></head><body>
 <div class="page"><nav id="nav" role="tablist" aria-label="選擇內容">
 <button class="tab" data-tab="plan" role="tab" aria-selected="true">五年規劃</button><button class="tab" data-tab="work" role="tab" aria-selected="false">工作計劃</button><button class="tab" data-tab="news" role="tab" aria-selected="false">新聞稿</button><button class="tab" data-tab="feature" role="tab" aria-selected="false">科研專題</button><button class="tab" data-tab="exam" role="tab" aria-selected="false">模擬試卷</button>
@@ -36,7 +43,7 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 const data=JSON.parse(document.getElementById("texts").textContent),papers=JSON.parse(document.getElementById("papers").textContent);
 const names={plan:"五年發展規劃",work:"2026/27學年工作計劃",news:"新聞稿",feature:"科研專題",exam:"模擬試卷"};
 let tab="plan",lang="both";
-const planEdits=JSON.parse(document.getElementById("plan-edits").textContent),editedSections=new Set();
+const planEdits=JSON.parse(document.getElementById("plan-edits").textContent),sectionVersions=new Map();
 const content=document.getElementById("content"),heading=document.getElementById("heading"),languages=document.getElementById("languages"),expand=document.getElementById("expand");
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 const items=()=>Array.from(content.querySelectorAll(":scope > details.item"));
@@ -46,17 +53,44 @@ const isHead=(x,s)=>(x.group==="plan"||x.group==="work")&&s.length<175&&/^(?:[�
 function original(x,i){
  const d=card(String(i+1).padStart(2,"0"),lang==="en"?x.et:x.zt,lang==="both"?x.et:null,"plan-card"),a=make("div",undefined,"answer-area");
  if(x.date)a.append(make("div",x.date,"date"));
- const cols=make("div",undefined,"plan-cols"+(lang==="both"?"":" single"));
- const alternative=planEdits[x.id];
- let status,button;
- function draw(){
-  const edited=!!alternative&&editedSections.has(x.id),version=edited?alternative:x;
-  if(status){status.textContent=edited?"編輯版":"原文";button.textContent=edited?"查看原文":"查看編輯版";button.setAttribute("aria-pressed",String(edited))}
-  cols.replaceChildren();
-  for(const l of (lang==="both"?["zh","en"]:[lang])){const c=make("section",undefined,"plan-copy");c.lang=l==="en"?"en":"zh-Hant";for(const s of version[l])c.append(make(isHead(x,s)?"h3":"p",s));cols.append(c)}
+ const display=make("div",undefined,"version-content"),alternative=planEdits[x.id],buttons=[];
+ function column(version,l,label){
+  const c=make("section",undefined,"plan-copy");
+  c.lang=l==="en"?"en":"zh-Hant";
+  if(label)c.append(make("div",label,"compare-label"));
+  for(const s of version[l])c.append(make(isHead(x,s)?"h3":"p",s));
+  return c
  }
- if(alternative){const bar=make("div",undefined,"version-bar");status=make("span","原文","version-status");button=make("button","查看編輯版","action version-switch");button.type="button";button.addEventListener("click",()=>{if(editedSections.has(x.id))editedSections.delete(x.id);else editedSections.add(x.id);draw()});bar.append(status,button);a.append(bar)}
- draw();a.append(cols);d.append(a);return d
+ function draw(){
+  const mode=alternative?(sectionVersions.get(x.id)||"original"):"original",languagesToShow=lang==="both"?["zh","en"]:[lang];
+  buttons.forEach(([value,button])=>button.setAttribute("aria-pressed",String(value===mode)));
+  display.replaceChildren();
+  if(mode==="compare"){
+   for(const l of languagesToShow){
+    const group=make("section",undefined,"compare-group");
+    if(lang==="both")group.append(make("h3",l==="en"?"English":"中文","compare-language"));
+    const pair=make("div",undefined,"compare-pair");
+    pair.append(column(x,l,l==="en"?"Original":"原文"),column(alternative,l,l==="en"?"Edited version":"編輯版"));
+    group.append(pair);display.append(group)
+   }
+  }else{
+   const cols=make("div",undefined,"plan-cols"+(lang==="both"?"":" single"));
+   const version=mode==="edited"?alternative:x;
+   for(const l of languagesToShow)cols.append(column(version,l));
+   display.append(cols)
+  }
+ }
+ if(alternative){
+  const bar=make("div",undefined,"version-bar");
+  bar.setAttribute("role","group");bar.setAttribute("aria-label","文章版本");
+  for(const [value,label] of [["original","原文"],["edited","編輯版"],["compare","前後對照"]]){
+   const button=make("button",label,"action version-switch");
+   button.type="button";button.addEventListener("click",()=>{sectionVersions.set(x.id,value);draw()});
+   buttons.push([value,button]);bar.append(button)
+  }
+  a.append(bar)
+ }
+ draw();a.append(display);d.append(a);return d
 }
 function exam(p){const d=card("試卷 "+p.id,p.zt,p.et,"paper-card"),a=make("div",undefined,"answer-area paper-body");
 function showPaper(){a.replaceChildren();a.append(make("div","90分鐘｜100分","paper-meta"));for(const m of p.materials){const sec=make("section",undefined,"material");sec.lang=m.lang==="en"?"en":"zh-Hant";sec.append(make("h3",m.title));for(const line of m.p)sec.append(make("p",line));a.append(sec)}for(const q of p.qs){const block=make("section",undefined,"block"),h=make("h3",q.title,"question-title");h.append(make("span",q.marks+"分","mark"));const task=make("p",q.task,"question");task.lang=q.lang==="en"?"en":"zh-Hant";const ans=make("details",undefined,"answer-toggle"),s=make("summary","參考答案"),arrow=make("span","⌄","arrow");s.append(arrow);const model=make("div",undefined,"model");model.lang=task.lang;for(const line of q.answer)model.append(make("p",line));ans.append(s,model);block.append(h,task,ans);a.append(block)}}
