@@ -69,7 +69,7 @@ function card(index,title,english,kind){const d=make("details",undefined,"item "
 const isHead=(x,s)=>(x.group==="plan"||x.group==="work")&&s.length<175&&/^(?:[（(][一二三四五六七八九十]+[）)]|\d+\.\s|\d+\.\d+|一核心|雙引擎|四支撐|[124] (?:Hub|Engines|Supports))/.test(s);
 function original(x,i){
  const d=card(String(i+1).padStart(2,"0"),lang==="en"?x.et:x.zt,lang==="both"?x.et:null,"plan-card"),a=make("div",undefined,"answer-area");
- if(x.date)a.append(make("div",x.date,"date"));if(x.sourceZh||x.sourceEn){const source=make("div",undefined,"date");for(const [l,url,label] of [["zh",x.sourceZh,"中文原文"],["en",x.sourceEn,"English source"]]){if(url&&(lang==="both"||lang===l)){const link=make("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.style.color="var(--gold)";link.style.marginRight="14px";source.append(link)}}if(lang!=="en"&&x.sourceNote)source.append(make("p",x.sourceNote));if(lang!=="zh"&&x.sourceNoteEn)source.append(make("p",x.sourceNoteEn));a.append(source)}
+ if(x.date)a.append(make("div",x.date,"date"));if(x.id!=="myum-2026nov-f1"&&(x.sourceZh||x.sourceEn)){const source=make("div",undefined,"date");for(const [l,url,label] of [["zh",x.sourceZh,"中文原文"],["en",x.sourceEn,"English source"]]){if(url&&(lang==="both"||lang===l)){const link=make("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.style.color="var(--gold)";link.style.marginRight="14px";source.append(link)}}if(lang!=="en"&&x.sourceNote)source.append(make("p",x.sourceNote));if(lang!=="zh"&&x.sourceNoteEn)source.append(make("p",x.sourceNoteEn));a.append(source)}
  const display=make("div",undefined,"version-content"),alternative=planEdits[x.id],buttons=[];
  function column(version,l,label){
   const c=make("section",undefined,"plan-copy");
