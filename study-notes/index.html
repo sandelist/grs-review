@@ -17,6 +17,7 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 .arrow{font-size:18px;line-height:1.1;color:var(--soft);transition:transform .16s ease}details[open]>summary>.arrow{transform:rotate(180deg)}
 .answer-area{padding:0 6px 30px 73px}.plan-card>.answer-area{padding-left:6px}.plan-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:27px}.plan-cols.single{grid-template-columns:1fr;max-width:790px}.plan-copy{min-width:0;font-size:16px;line-height:1.88;white-space:pre-line;overflow-wrap:anywhere}.plan-copy[lang="en"]{line-height:1.85}.plan-copy p,.model p,.material p{margin:0 0 .9em}.plan-copy h3{font-size:1em;line-height:1.55;margin:1.1em 0 .5em;font-weight:700}.date{font-size:12px;color:var(--soft);margin:0 0 15px}
 .paper-meta{color:var(--gold);font-size:14px;font-weight:650;margin:0 0 18px}.paper-body{padding-left:6px}.material{white-space:pre-line;line-height:1.85;overflow-wrap:anywhere;font-size:15px;margin-bottom:25px}.material h3,.question-title{font-size:16px;line-height:1.55;margin:0 0 12px;color:var(--gold)}.question-title{color:var(--white)}.block{padding:19px 0;border-top:1px solid var(--line)}.question,.model{overflow-wrap:anywhere;white-space:pre-line;line-height:1.88;font-size:15px}.question{margin:0 0 14px}.model{line-height:1.92;padding:0 2px 12px}.model p:first-child{font-weight:650}.answer-toggle{border:1px solid var(--line);border-radius:3px;padding:0 12px;margin-top:12px}.answer-toggle>summary{font-size:14px;color:var(--gold);font-weight:640;padding:13px 0;justify-content:space-between}.mark{font-size:13px;color:var(--soft);font-weight:440;margin-left:8px}
+.reference-group-heading{font-size:17px;font-weight:650;color:var(--gold);margin:28px 0 10px;line-height:1.5}.reference-group-heading:first-child{margin-top:0}@media print{.reference-group-heading{color:#333;break-after:avoid}}
 [hidden]{display:none!important}
 @media(max-width:700px){.page{padding:0 18px}.plan-cols{grid-template-columns:1fr;gap:20px}.plan-cols:not(.single) .plan-copy+.plan-copy{border-top:1px solid var(--line);padding-top:20px}}
 @media(max-width:520px){.page{padding:0 14px}nav{margin-top:12px}.tab{font-size:14px;padding:14px 1px 17px}main{padding-top:22px;padding-bottom:48px}h1{font-size:20px}.top{margin-bottom:14px}.controls{gap:5px}summary{gap:8px;padding:16px 0}.index{min-width:37px;font-size:15px}.name{font-size:15px}.name-en{font-size:12px}.answer-area,.paper-body{padding:0 2px 24px}.question,.model,.plan-copy,.material{font-size:15px}.action,.language{padding:7px 9px;font-size:12px;min-height:36px}}
@@ -56,8 +57,8 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 (function(){
 "use strict";
 const data=JSON.parse(document.getElementById("texts").textContent),papers=JSON.parse(document.getElementById("papers").textContent);
-const names={guide:"科研寫作核心指南",exam:"模擬試卷",ref:"澳大參考資料",plan:"五年發展規劃",work:"2026/27學年工作計劃",news:"新聞稿",feature:"科研專題"};
-let tab="guide",lang="both",refTab="plan";
+const names={guide:"科研寫作核心指南",exam:"模擬試卷",ref:"澳大參考資料",planning:"規劃文件",plan:"五年發展規劃",work:"2026/27學年工作計劃",news:"新聞稿",feature:"科研文章"};
+let tab="guide",lang="both",refTab="planning";
 const playbook=JSON.parse(document.getElementById("writing-playbook").textContent);
 const planEdits=JSON.parse(document.getElementById("plan-edits").textContent),sectionVersions=new Map();
 const content=document.getElementById("content"),heading=document.getElementById("heading"),languages=document.getElementById("languages"),expand=document.getElementById("expand");
@@ -135,15 +136,19 @@ function guideCards(){
  blocks.forEach((block,i)=>{const pos=block.indexOf("\n"),title=pos<0?block:block.slice(0,pos),body=make("div",undefined,"guide-copy");md(body,pos<0?"":block.slice(pos+1));const d=boxCard(String(i+1).padStart(2,"0"),title,null,body);items.push(d)});
  return items
 }
-function referenceControls(){refNav.replaceChildren();for(const key of ["plan","work","news","feature"]){const b=make("button",key==="feature"?"科研專題（"+data.filter(x=>x.group==="feature").length+"）":names[key],"action");b.type="button";b.setAttribute("aria-pressed",String(refTab===key));b.addEventListener("click",()=>{refTab=key;render(false)});refNav.append(b)}}
+function referenceControls(){refNav.replaceChildren();for(const key of ["planning","news","feature"]){const b=make("button",names[key],"action");b.type="button";b.setAttribute("aria-pressed",String(refTab===key));b.addEventListener("click",()=>{refTab=key;render(false)});refNav.append(b)}}
 function render(keep){
  const prev=keep?items().map(d=>d.open):[];heading.textContent=tab==="ref"?names.ref+"｜"+names[refTab]:names[tab];languages.hidden=tab!=="ref";refNav.hidden=tab!=="ref";if(tab==="ref")referenceControls();
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
- let list=[],lead=null;
+ let list=[],groups=null;
  if(tab==="guide"){list=guideCards()}
  else if(tab==="exam"){list=papers.map(exam)}
+ else if(refTab==="planning"){groups=["plan","work"].map(key=>({key,cards:data.filter(x=>x.group===key).map(original)}));list=groups.flatMap(g=>g.cards)}
  else{list=data.filter(x=>x.group===refTab).map(original)}
- list.forEach((d,i)=>d.open=keep?!!prev[i]:tab==="guide"?i===0:tab==="ref"?i===0:false);content.replaceChildren(...(lead?[lead,...list]:list));updateExpand()
+ list.forEach((d,i)=>d.open=keep?!!prev[i]:tab==="guide"?i===0:tab==="ref"?i===0:false);
+ if(groups){content.replaceChildren(...groups.flatMap(g=>[make("h2",names[g.key],"reference-group-heading"),...g.cards]))}
+ else{content.replaceChildren(...list)}
+ updateExpand()
 }
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(tab===b.dataset.tab)return;tab=b.dataset.tab;render(false)}));
