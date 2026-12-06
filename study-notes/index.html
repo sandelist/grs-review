@@ -31,6 +31,7 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 .compare-pair>.plan-copy+.plan-copy{border-left:1px solid var(--line);padding-left:24px}
 .compare-label{font-size:14px;font-weight:700;color:var(--gold);padding:0 0 10px;border-bottom:1px solid var(--line);margin:0 0 16px}
 @media(max-width:700px){.compare-pair{grid-template-columns:1fr;gap:22px}.compare-pair>.plan-copy+.plan-copy{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px}.compare-language{font-size:16px}}
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 550px){.version-bar{display:none!important}}
 @media print{.version-bar{display:none}.compare-label,.compare-language{color:#333}.compare-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-pair>.plan-copy+.plan-copy{border-top:0;border-left:1px solid #bbb;padding-top:0;padding-left:12px}}
 .article-headline{font-size:1.12em!important;line-height:1.45;margin:0 0 1em!important;font-weight:700!important}
 .pending-source{border-top:1px solid var(--line);padding:23px 6px 25px;line-height:1.65}.pending-source h2{font-size:15px;font-weight:650;margin:0 0 10px;color:var(--soft)}.pending-source a{color:var(--gold);text-underline-offset:3px;overflow-wrap:anywhere}.pending-source a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.pending-source p{font-size:13px;color:var(--soft);margin:8px 0 0}@media print{.pending-source a,.pending-source h2,.pending-source p{color:#333}}
@@ -64,6 +65,7 @@ const names={guide:"寫作框架",exam:"模擬試卷",ref:"澳大參考資料",p
 let tab="guide",lang="both",refTab="planning";
 const playbook=JSON.parse(document.getElementById("writing-playbook").textContent);
 const planEdits=JSON.parse(document.getElementById("plan-edits").textContent),sectionVersions=new Map();
+const mobileVersionView=window.matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 550px)");
 const content=document.getElementById("content"),heading=document.getElementById("heading"),languages=document.getElementById("languages"),expand=document.getElementById("expand");
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 const items=()=>Array.from(content.querySelectorAll(":scope > details.item"));
@@ -71,9 +73,10 @@ function updateExpand(){const all=items();expand.textContent=all.length&&all.eve
 function card(index,title,english,kind){const d=make("details",undefined,"item "+kind),s=make("summary"),n=make("span",title,"name");if(english)n.append(make("span",english,"name-en"));const arrow=make("span","⌄","arrow");arrow.setAttribute("aria-hidden","true");s.append(make("span",index,"index"),n,arrow);d.append(s);d.addEventListener("toggle",updateExpand);return d}
 const isHead=(x,s)=>(x.group==="plan"||x.group==="work")&&s.length<175&&/^(?:[（(][一二三四五六七八九十]+[）)]|\d+\.\s|\d+\.\d+|一核心|雙引擎|四支撐|[124] (?:Hub|Engines|Supports))/.test(s);
 function original(x,i){
- const d=card(String(i+1).padStart(2,"0"),lang==="en"?x.et:x.zt,lang==="both"?x.et:null,"plan-card"),a=make("div",undefined,"answer-area");
+ const alternative=planEdits[x.id],mobile=mobileVersionView.matches,headingVersion=mobile&&alternative?alternative:x;
+ const d=card(String(i+1).padStart(2,"0"),lang==="en"?(headingVersion.et||x.et):(headingVersion.zt||x.zt),lang==="both"?(headingVersion.et||x.et):null,"plan-card"),a=make("div",undefined,"answer-area");
  if(x.date)a.append(make("div",x.date,"date"));if(x.id!=="myum-2026nov-f1"&&(x.sourceZh||x.sourceEn)){const source=make("div",undefined,"date");for(const [l,url,label] of [["zh",x.sourceZh,"中文原文"],["en",x.sourceEn,"English source"]]){if(url&&(lang==="both"||lang===l)){const link=make("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.style.color="var(--gold)";link.style.marginRight="14px";source.append(link)}}if(lang!=="en"&&x.sourceNote)source.append(make("p",x.sourceNote));if(lang!=="zh"&&x.sourceNoteEn)source.append(make("p",x.sourceNoteEn));a.append(source)}
- const display=make("div",undefined,"version-content"),alternative=planEdits[x.id],buttons=[];
+ const display=make("div",undefined,"version-content"),buttons=[];
  function column(version,l,label){
   const c=make("section",undefined,"plan-copy");
   c.lang=l==="en"?"en":"zh-Hant";
@@ -83,7 +86,7 @@ function original(x,i){
   return c
  }
  function draw(){
-  const mode=alternative?(sectionVersions.get(x.id)||"edited"):"original",languagesToShow=lang==="both"?["zh","en"]:[lang];
+  const mode=alternative?(mobile?"edited":(sectionVersions.get(x.id)||"edited")):"original",languagesToShow=lang==="both"?["zh","en"]:[lang];
   buttons.forEach(([value,button])=>button.setAttribute("aria-pressed",String(value===mode)));
   display.replaceChildren();
   if(mode==="compare"){
@@ -101,7 +104,7 @@ function original(x,i){
    display.append(cols)
   }
  }
- if(alternative){
+ if(alternative&&!mobile){
   const bar=make("div",undefined,"version-bar");
   bar.setAttribute("role","group");bar.setAttribute("aria-label","文章版本");
   for(const [value,label] of [["original","原文"],["edited","編輯版"],["compare","前後對照"]]){
@@ -157,6 +160,8 @@ function render(keep){
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(tab===b.dataset.tab)return;tab=b.dataset.tab;render(false)}));
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;render(true)}));
 expand.addEventListener("click",()=>{const all=items(),open=!all.every(d=>d.open);all.forEach(d=>d.open=open);updateExpand()});
+const refreshVersionViewport=()=>{if(tab==="ref")render(true)};
+if(mobileVersionView.addEventListener)mobileVersionView.addEventListener("change",refreshVersionViewport);else mobileVersionView.addListener(refreshVersionViewport);
 render(false);
 })();
 </script></body></html>
