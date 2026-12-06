@@ -81,7 +81,7 @@ function original(x,i){
   return c
  }
  function draw(){
-  const mode=alternative?(sectionVersions.get(x.id)||"original"):"original",languagesToShow=lang==="both"?["zh","en"]:[lang];
+  const mode=alternative?(sectionVersions.get(x.id)||"edited"):"original",languagesToShow=lang==="both"?["zh","en"]:[lang];
   buttons.forEach(([value,button])=>button.setAttribute("aria-pressed",String(value===mode)));
   display.replaceChildren();
   if(mode==="compare"){
