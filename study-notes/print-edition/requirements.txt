@@ -1,0 +1,4 @@
+beautifulsoup4==4.14.3
+WeasyPrint==68.0
+PyMuPDF==1.26.7
+Pillow==12.3.0

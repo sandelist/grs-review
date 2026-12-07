@@ -1,0 +1,227 @@
+[
+  {
+    "id": "p1",
+    "group": "plan",
+    "title": "願景與使命",
+    "version": "original",
+    "zh_paragraphs": 8,
+    "en_paragraphs": 8,
+    "source_excerpt": false
+  },
+  {
+    "id": "p2",
+    "group": "plan",
+    "title": "科研創新及成果轉化進程持續推進",
+    "version": "original",
+    "zh_paragraphs": 7,
+    "en_paragraphs": 5,
+    "source_excerpt": false
+  },
+  {
+    "id": "p3",
+    "group": "plan",
+    "title": "目標與戰略",
+    "version": "original",
+    "zh_paragraphs": 12,
+    "en_paragraphs": 12,
+    "source_excerpt": false
+  },
+  {
+    "id": "p4",
+    "group": "plan",
+    "title": "構築原始創新導向的研究新局",
+    "version": "original",
+    "zh_paragraphs": 25,
+    "en_paragraphs": 24,
+    "source_excerpt": false
+  },
+  {
+    "id": "p5",
+    "group": "plan",
+    "title": "共建澳琴產學研創新生態圈",
+    "version": "original",
+    "zh_paragraphs": 27,
+    "en_paragraphs": 24,
+    "source_excerpt": false
+  },
+  {
+    "id": "p6",
+    "group": "plan",
+    "title": "推動學術科研優勢向公共服務高效轉化",
+    "version": "original",
+    "zh_paragraphs": 12,
+    "en_paragraphs": 11,
+    "source_excerpt": false
+  },
+  {
+    "id": "kt-supplement",
+    "group": "supplement",
+    "title": "知識轉移機構及職能",
+    "version": "original",
+    "zh_paragraphs": 6,
+    "en_paragraphs": 6,
+    "source_excerpt": false
+  },
+  {
+    "id": "rskto-roles",
+    "group": "supplement",
+    "title": "RSKTO的定位及工作範圍",
+    "version": "original",
+    "zh_paragraphs": 25,
+    "en_paragraphs": 25,
+    "source_excerpt": false
+  },
+  {
+    "id": "65115",
+    "group": "news",
+    "title": "澳大團隊識別高風險肝癌亞型　研發AI輔助診斷及治療策略",
+    "version": "edited",
+    "zh_paragraphs": 5,
+    "en_paragraphs": 5,
+    "source_excerpt": false
+  },
+  {
+    "id": "d05",
+    "group": "news",
+    "title": "澳大為新入職教研人員介紹科研支援服務",
+    "version": "edited",
+    "zh_paragraphs": 4,
+    "en_paragraphs": 4,
+    "source_excerpt": false
+  },
+  {
+    "id": "63849",
+    "group": "news",
+    "title": "澳大研發AI中藥篩選平台　尋找阿爾茨海默病候選藥物",
+    "version": "edited",
+    "zh_paragraphs": 5,
+    "en_paragraphs": 5,
+    "source_excerpt": false
+  },
+  {
+    "id": "65602",
+    "group": "news",
+    "title": "澳大揭示骨肉瘤逃避免疫攻擊機制　為免疫治療開拓新方向",
+    "version": "edited",
+    "zh_paragraphs": 5,
+    "en_paragraphs": 5,
+    "source_excerpt": false
+  },
+  {
+    "id": "d03",
+    "group": "news",
+    "title": "澳大辦科研資助申請及經費執行說明會",
+    "version": "edited",
+    "zh_paragraphs": 5,
+    "en_paragraphs": 5,
+    "source_excerpt": false
+  },
+  {
+    "id": "65335",
+    "group": "news",
+    "title": "澳大簽署粵澳聯合資助協議　推進粵港澳聯合實驗室建設",
+    "version": "edited",
+    "zh_paragraphs": 6,
+    "en_paragraphs": 3,
+    "source_excerpt": false
+  },
+  {
+    "id": "64333",
+    "group": "news",
+    "title": "澳大兩位工程學者獲第16屆光華工程科技獎",
+    "version": "edited",
+    "zh_paragraphs": 6,
+    "en_paragraphs": 6,
+    "source_excerpt": false
+  },
+  {
+    "id": "63392",
+    "group": "news",
+    "title": "澳大講壇探討中國父母如何在微信上為成年子女擇偶",
+    "version": "edited",
+    "zh_paragraphs": 4,
+    "en_paragraphs": 2,
+    "source_excerpt": false
+  },
+  {
+    "id": "65567",
+    "group": "news",
+    "title": "澳大與中大深化科研合作　拓展新興學科交流",
+    "version": "edited",
+    "zh_paragraphs": 4,
+    "en_paragraphs": 3,
+    "source_excerpt": false
+  },
+  {
+    "id": "d04",
+    "group": "news",
+    "title": "國家自然科學基金委員會代表團訪澳大　探討科研與產業對接",
+    "version": "edited",
+    "zh_paragraphs": 4,
+    "en_paragraphs": 3,
+    "source_excerpt": false
+  },
+  {
+    "id": "65100",
+    "group": "news",
+    "title": "廣東省科學技術廳廳長訪澳大　探討粵澳科研合作",
+    "version": "edited",
+    "zh_paragraphs": 4,
+    "en_paragraphs": 3,
+    "source_excerpt": false
+  },
+  {
+    "id": "myum-2026nov-f1",
+    "group": "feature",
+    "title": "讓科研發明走向應用：專利保護與技術轉移",
+    "version": "edited",
+    "zh_paragraphs": 34,
+    "en_paragraphs": 38,
+    "source_excerpt": false
+  },
+  {
+    "id": "64017",
+    "group": "feature",
+    "title": "從芯片到應用：澳大三十年的微電子研究",
+    "version": "edited",
+    "zh_paragraphs": 19,
+    "en_paragraphs": 19,
+    "source_excerpt": false
+  },
+  {
+    "id": "64006",
+    "group": "feature",
+    "title": "從數字素養到法律改革：跨學科研究如何回應社會需要",
+    "version": "edited",
+    "zh_paragraphs": 35,
+    "en_paragraphs": 35,
+    "source_excerpt": false
+  },
+  {
+    "id": "64018",
+    "group": "feature",
+    "title": "從免疫調節到新藥研發：以科學解析中藥",
+    "version": "edited",
+    "zh_paragraphs": 18,
+    "en_paragraphs": 18,
+    "source_excerpt": false
+  },
+  {
+    "id": "64015",
+    "group": "feature",
+    "title": "從電網到交通與橋樑：以物聯網改善城市運作",
+    "version": "edited",
+    "zh_paragraphs": 20,
+    "en_paragraphs": 20,
+    "source_excerpt": false
+  },
+  {
+    "id": "64010",
+    "group": "feature",
+    "title": "從洪水預警到海岸工程：科研如何支援沿海城市",
+    "version": "edited",
+    "zh_paragraphs": 22,
+    "en_paragraphs": 22,
+    "source_excerpt": false
+  }
+]

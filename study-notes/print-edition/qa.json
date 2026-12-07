@@ -1,0 +1,32 @@
+{
+  "edition_date": "2026-12-07",
+  "source_path": "study-notes/index.html",
+  "source_commit": "e4fceb0ee3d2a38d6a74b20344e64e10d9337714",
+  "source_git_blob": "bc03cc47d948e8999e541601dac94a476e37b20b",
+  "source_sha256": "ea95cdbae5ab599926386262b3dc5d56ab6edb371fefaef692bc6fa915770b90",
+  "pdf": {
+    "filename": "Notes_selected_book_edition.pdf",
+    "bytes": 1533073,
+    "sha256": "ccaae7e2d83403e9e6cb22db162d5a533fbe196906ada65d90a6e85a7981d597",
+    "git_blob_sha1": "7691be56e7288f151cfd942559f5fb4ff6f5d5a7",
+    "pages": 113,
+    "paper": "A4",
+    "duplex_sheets": 57
+  },
+  "generated_html_sha256": "fc0730245133b38d66c885f493b7c7f8438852f87189bbb8b9b08bdb46242d8b",
+  "reference_items": 25,
+  "reference_paragraphs": 633,
+  "expected_text_blocks": 1332,
+  "unmatched_text_blocks": 0,
+  "pdf_bookmarks": 55,
+  "pdf_links": 152,
+  "rebuild": {
+    "same_pdf_sha256": true,
+    "same_html_sha256": true,
+    "same_manifest": true,
+    "same_page_text": true,
+    "same_rendered_pixels_at_scale_0_6": true,
+    "same_bookmarks": true
+  },
+  "physical_print_checked": false
+}
