@@ -173,7 +173,7 @@ function renderGenreOverview(body,source){
  const controls=make("div",undefined,"genre-example-controls"),allButton=make("button","展開全部示例","action");
  allButton.type="button";controls.append(allButton);body.append(controls);
  const toggles=[];
- const mnemonics=["果題・法證・義源","引題・探證・義展","需解・驗階・合用","位基・支轉貢","場旨・例・聯結","事由・程果義","引人・難轉・貢展","引實行","旨要辦"];
+ const mnemonics=["果題・法證・義源","引題・法證・義展","需解・證階・合用","位基・支轉貢","場旨・例・聯結","事由・程果義","引人・難轉・貢展","引實行","旨要辦"];
  const sync=()=>{allButton.textContent=toggles.length&&toggles.every(d=>d.open)?"收起全部示例":"展開全部示例"};
  function example(title,parts,keys){
   const d=make("details",undefined,"genre-example"),summary=make("summary"),arrow=make("span","⌄","arrow"),copy=make("div",undefined,"genre-example-copy");
