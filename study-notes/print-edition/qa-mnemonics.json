@@ -1,0 +1,42 @@
+{
+  "edition": "2026-12-07-mnemonics",
+  "baseline_pdf_sha256": "ccaae7e2d83403e9e6cb22db162d5a533fbe196906ada65d90a6e85a7981d597",
+  "source_commit": "e4fceb0ee3d2a38d6a74b20344e64e10d9337714",
+  "pdf": {
+    "filename": "Notes_selected_book_edition_mnemonics.pdf",
+    "bytes": 1534709,
+    "sha256": "504a9707298296501c774c2bafb64298499351ab612ab6e0cb61a3352b4b35b6",
+    "pages": 113
+  },
+  "generated_html_sha256": "d6efc5283172b3191fbb7d69ea626041d836d8480bf89ca393a248c0e85abc5c",
+  "mnemonics": [
+    "成果・問題・方法・證據・意義・來源",
+    "開篇・問題・方法・證據・意義・展望",
+    "需求・解法・證據・階段・合作・應用",
+    "定位・基礎・支援・轉化・貢獻",
+    "場合・主旨・實例・聯繫・結語",
+    "事件・背景・過程・成果・意義",
+    "開篇・人物・挑戰・轉折・貢獻・展望",
+    "開篇・事實・行動",
+    "目的・要求・辦理"
+  ],
+  "prompt_labels": 45,
+  "usage_replacements": 3,
+  "changed_pages": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "remaining_pages_text_and_render_unchanged": true,
+  "html_reverse_patch_matches_baseline": true,
+  "pdf_binary_uploaded": false
+}

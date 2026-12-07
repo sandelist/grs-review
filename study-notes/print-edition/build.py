@@ -13,7 +13,7 @@ texts=[x for x in data('texts') if x['group']!='work' and x['id'] not in {'65540
 E=html.escape
 out=[]; toc=[]; expected=[]
 CJK=re.compile(r'[\u3400-\u9fff\uf900-\ufaff]')
-mnemonics=['\u679c\u984c\u30fb\u6cd5\u8b49\u30fb\u7fa9\u6e90','\u5f15\u984c\u30fb\u6cd5\u8b49\u30fb\u7fa9\u5c55','\u9700\u89e3\u30fb\u8b49\u968e\u30fb\u5408\u7528','\u4f4d\u57fa\u30fb\u652f\u8f49\u8ca2','\u5834\u65e8\u30fb\u4f8b\u30fb\u806f\u7d50','\u4e8b\u7531\u30fb\u7a0b\u679c\u7fa9','\u5f15\u4eba\u30fb\u96e3\u8f49\u30fb\u8ca2\u5c55','\u5f15\u5be6\u884c','\u65e8\u8981\u8fa6']
+mnemonics=["成果・問題・方法・證據・意義・來源","開篇・問題・方法・證據・意義・展望","需求・解法・證據・階段・合作・應用","定位・基礎・支援・轉化・貢獻","場合・主旨・實例・聯繫・結語","事件・背景・過程・成果・意義","開篇・人物・挑戰・轉折・貢獻・展望","開篇・事實・行動","目的・要求・辦理"]
 # Source markdown is intentionally simple. Preserve its visible wording and links.
 def inline(s):
     pat=re.compile(r'\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?://[^)\s]+)\)|\*([^*]+)\*')
@@ -62,7 +62,7 @@ for gi,g in enumerate(genres):
     out.append('<p class="mnemonic">'+E(mnemonics[gi])+'</p>')
     # Convert into question-level rows (two variants per question where applicable).
     variants=re.split(r'^####\s+',raw,flags=re.M)
-    keys=mnemonics[gi].replace('\u30fb','')
+    keys=mnemonics[gi].split('\u30fb')
     qpat=re.compile(r'^\*\*(\d+\. .+|\u958b\u7bc7\u793a\u4f8b|\u6982\u8ff0\u7bc4\u4f8b)\*\*\s*$',re.M)
     def entries(t):
         ms=list(qpat.finditer(t)); intro=t[:ms[0].start()].strip() if ms else t.strip(); es=[]
@@ -96,7 +96,11 @@ for gi,g in enumerate(genres):
             right.append(generic_md(t))
         rows.append('<tr><td>'+left+'</td><td>'+''.join(right)+'</td></tr>')
     out.append('<table class="guide-table"><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>\u63d0\u793a</th><th>\u4e2d\u82f1\u793a\u4f8b</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table>')
-    if extra:out.append(generic_md(extra))
+    if extra:
+        if gi==3:
+            for old,new in [('「基、支」','「基礎、支援」'),('「轉」','「轉化」'),('「轉、貢」','「轉化、貢獻」')]:
+                extra=extra.replace(old,new)
+        out.append(generic_md(extra))
     for q,txt in last:out.append(heading(q,'h3'));out.append(generic_md(txt))
     end()
 for i,block in enumerate(blocks[2:]):
@@ -197,7 +201,7 @@ h3,h4,.english-title{bookmark-level:none;}
 # Ensure running headers match chapter starts and no web UI appears in print.
 html_doc='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>\u7b46\u8a18 Notes</title><style>'+css+'</style></head><body><section class="cover">\u7b46\u8a18 Notes</section>'+''.join(contents)+''.join(out)+'</body></html>'
 (W/'book.html').write_text(html_doc); (W/'expected.json').write_text(json.dumps(expected,ensure_ascii=False));(W/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
-output=W/'Notes_selected_book_edition.pdf'
+output=W/'Notes_selected_book_edition_mnemonics.pdf'
 HTML(filename=str(W/'book.html')).write_pdf(output)
 print('PDF',output,output.stat().st_size)
 doc=fitz.open(output);print('Pages',len(doc),'reference paragraphs',sum(x['zh_paragraphs']+x['en_paragraphs'] for x in manifest),'expected text blocks',len(expected),'bookmarks',len(doc.get_toc()))
