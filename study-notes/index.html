@@ -70,10 +70,10 @@ h1{margin:0;font-size:24px;font-weight:690;letter-spacing:.015em;line-height:1.3
 .genre-example-copy h4{font-size:14px;color:var(--gold);margin:5px 0 10px}
 .genre-example-copy h4:not(:first-child){margin-top:16px}
 .guide-copy p.genre-case-note{font-size:13px;color:var(--soft);margin:0 0 5px}
-.guide-copy .genre-sample-label{font-size:12px;color:var(--soft);margin:16px 0 3px}
-.guide-copy h4.genre-sample-title{font-size:17px;font-weight:700;line-height:1.5;margin:12px 0 3px}
-.guide-copy p.genre-sample-title-en{font-size:15px;line-height:1.45;font-weight:600;margin:0 0 9px;overflow-wrap:break-word}
-.guide-copy .genre-sample-label+h4.genre-sample-title{margin-top:0}
+.guide-copy .genre-sample-label{font-size:13px;color:var(--soft);margin:16px 0 3px}
+.guide-copy .genre-sample-titles{margin:8px 0 16px}
+.guide-copy .genre-sample-titles p{font-size:13px;line-height:1.5;font-weight:400;margin:2px 0;overflow-wrap:break-word}
+.guide-copy .genre-sample-titles .genre-sample-title{font-weight:500}
 @media print{.genre-example-controls{display:none}.genre-example-copy h4,.genre-example[open]>summary{color:#222}}
 
 .guide-copy p.genre-mnemonic{color:var(--gold);font-size:17px;font-weight:700;letter-spacing:.02em;margin:4px 0 9px;line-height:1.6;overflow-wrap:normal}
@@ -199,8 +199,10 @@ function renderGenreOverview(body,source){
    const i=variant.indexOf("\n"),label=i<0?variant:variant.slice(0,i),parsed=readGenreEntries(i<0?"":variant.slice(i+1));
    const titleParts=label.split("｜"),sampleTitle=titleParts.pop();
    if(titleParts.length)body.append(make("p",titleParts.join("｜"),"genre-sample-label"));
-   body.append(make("h4",sampleTitle,"genre-sample-title"),make("p",parsed.intro,"genre-sample-title-en"),make("p",keys.join("・"),"genre-mnemonic"));
+   body.append(make("p",keys.join("・"),"genre-mnemonic"));
    for(const entry of parsed.entries)example(entry.title,[{label:null,body:entry.body}],keys);
+   const titles=make("div",undefined,"genre-sample-titles");
+   titles.append(make("p",sampleTitle,"genre-sample-title"),make("p",parsed.intro,"genre-sample-title-en"));body.append(titles);
   }
  }
  allButton.addEventListener("click",()=>{const open=!toggles.every(d=>d.open);toggles.forEach(d=>d.open=open);sync()});sync();
