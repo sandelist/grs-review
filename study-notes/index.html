@@ -177,7 +177,7 @@ function renderGenreOverview(body,source){
  const controls=make("div",undefined,"genre-example-controls"),allButton=make("button","展開全部示例","action");
  allButton.type="button";controls.append(allButton);body.append(controls);
  const toggles=[];
- const mnemonics=[["成果","問題","方法","證據","意義","來源"],["開篇","問題","方法","證據","意義","展望"],["需求","解法","證據","階段","合作","應用"],["定位","基礎","支援","轉化","貢獻"],["場合","主旨","實例","聯繫","結語"],["事件","背景","過程","成果","意義"],["開篇","人物","挑戰","轉折","貢獻","展望"],["開篇","事實","行動"],["目的","要求","辦理"]];
+ const mnemonics=[["成果","問題","方法","證據","意義","來源"],["開篇","問題","方法","證據","意義","展望"],["需求","解法","證據","階段","合作","應用"],["定位","基礎","支援","轉化","貢獻"],["場合","主旨","實例","聯繫","結語"],["事件","背景","過程","成果","意義"],["開篇","人物","挑戰","轉折","貢獻","展望"],["亮點","創新","成效"],["目的","要求","辦理"]];
  const sync=()=>{allButton.textContent=toggles.length&&toggles.every(d=>d.open)?"收起全部示例":"展開全部示例"};
  function example(title,parts,keys){
   const d=make("details",undefined,"genre-example"),summary=make("summary"),arrow=make("span","⌄","arrow"),copy=make("div",undefined,"genre-example-copy");
