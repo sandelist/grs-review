@@ -228,6 +228,40 @@ dialog.options{max-width:none}
 }
 @media(max-width:360px){:root{--pad:12px;--body:15px}.person{gap:3px}.person b{font-size:14px}.person span{font-size:12px}.choice{gap:8px;padding:10px}.cover-label{font-size:8px}.counter{font-size:10px}.profile{gap:7px}.duration{font-size:11px}.art-copy{left:9%}.translate{font-size:12px}.read-controls button{padding:8px}.actions{gap:2px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
+/* Keep both modes one tap away, including when revisiting a saved post. */
+.modes{display:flex;flex:none;gap:2px;padding:3px;border-radius:24px;background:var(--soft)}
+.modes .mode{font-size:14px;line-height:1;color:var(--muted);padding:0 15px;min-height:34px;white-space:nowrap;border-radius:22px}
+.modes .mode[aria-pressed=true]{color:var(--on);background:var(--accent);font-weight:680}
+#top>.modes{margin:0 8px 0 auto}
+.paper-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 1px}
+.folio{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+.folio i{flex:none}
+.paper-row .hand{border-radius:20px;gap:5px;font-size:13px;height:38px;min-width:96px;background:var(--soft);padding:0 12px;white-space:nowrap}
+.paper-row .hand svg{width:16px;height:16px}
+.paper-row .hand[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 11%,var(--base))}
+.paper-row+.actions{margin-top:2px}
+.article-dialog .paper-row{margin:12px 0 2px}
+.cue{padding-top:6px}
+.cue .hint{margin:4px 0 0}
+.try-first>.unfold{color:var(--accent);font-size:14px;min-height:42px;margin:1px 0}
+.try-first>.reveal-in{padding:3px 0 12px}
+.try-first .paired p{line-height:1.72}
+#section .segment button{white-space:nowrap}
+@media(max-width:680px){
+ #top .modes{margin:0 auto}
+ .modes .mode{padding:0 12px}
+ #top .filter-name{gap:2px;font-size:14px}
+ #top:has(.filter-name) .brand{display:none}
+}
+@media(max-width:370px){
+ .modes .mode{padding:0 9px;font-size:13px}
+ .header-controls{gap:0}
+ #top .brand b{font-size:24px}
+ #top .brand svg{width:29px}
+ #section .segment button{font-size:12px}
+ .paper-row{gap:6px}
+ .paper-row .hand{padding:0 9px;min-width:90px}
+}
 </style>
 </head>
 <body>
@@ -353,7 +387,7 @@ const $=id=>document.getElementById(id);
 const main=$('flow'),head=$('top'),section=$('section'),panel=$('sheet'),tail=$('tail');
 const pref='loopStudy.2';let local=true,store={};
 try{store=JSON.parse(localStorage.getItem(pref)||'{}')||{};}catch(e){local=false}
-for(const k of ['like','save','again','seen'])if(!Array.isArray(store[k]))store[k]=[];
+for(const k of ['like','save','again','seen','hand'])if(!Array.isArray(store[k]))store[k]=[];
 if(!['zh','en','pair'].includes(store.lang))store.lang='zh';
 function save(){try{localStorage.setItem(pref,JSON.stringify(store))}catch(e){local=false}}
 const enText=s=>!(/[\u3400-\u9fff]/.test(s)),langEN=()=>store.lang==='en',langBoth=()=>store.lang==='pair';
@@ -439,6 +473,100 @@ function language(id,feedback=false){
  restore(place);
  if(feedback)toast(selectLang.find(v=>v[0]===id)[1])
 }
+// Pages in the 108-page handwriting edition. The previous edition omits the 8-page guide.
+const printed={
+ w1:12,w2:13,w3:14,w4:15,w5:16,w6:17,w7:[18,19],w8:20,w9:21,w10:22,w11:22,
+ u1:32,u2:32,u3:32,u4:32,u5:32,u6:33,u7:33,u8:33,u9:33,u10:33,
+ u11:34,u12:34,u13:34,u14:34,u15:34,u16:[34,35],u17:35,u18:35,u19:35,u20:35,
+ f1:36,f2:36,f3:36,f4:37,f5:37,f6:38,f7:38,ed1:38,ed2:38,
+ rw4:[39,40],'rkt-supplement':41,'rrskto-roles':[42,44],rd05:45,r64333:[46,47],rd04:48,'rmyum-2026nov-f1':[49,53]
+};
+function pageHint(p){
+ const page=n=>n-(store.shortBook?8:0);
+ if(p.cat==='quiz')return '延伸閱讀　'+pageHint(lookup.get(p.related));
+ if(p.cat==='phrase'){
+  const n=Number(p.id.slice(1));
+  return '句式 '+page(23+Math.floor((n-1)/4))+' 頁 · R'+String(n).padStart(2,'0')+' 練習 '+page(n<=16?54:55)+' 頁'
+ }
+ if(p.cat==='pen'){
+  const n=parseInt(p.id,10);
+  return p.id+' · 題目 '+page(55+Math.floor(n/2))+' 頁 · 參考 '+page(78+n)+' 頁'
+ }
+ const pages=printed[p.id];
+ return pages?'第 '+[pages].flat().map(page).join('–')+' 頁':'網上限定'
+}
+function printAndPen(p){
+ const note=together('folio',graphic('i','',ic('book',15)),node('span'));
+ const update=()=>{
+  const txt=pageHint(p),edition=store.shortBook?'100':'108';
+  note.firstChild.hidden=txt==='網上限定';
+  note.lastChild.textContent=txt;
+  note.title=txt==='網上限定'?txt:edition+' 頁印刷版 · '+txt;
+  note.setAttribute('aria-label',note.title)
+ };
+ note.refresh=update;update();
+ return together('paper-row',note,flag('hand',p,true))
+}
+function modeSwitch(){
+ const modes=node('div','modes');
+ modes.setAttribute('role','group');modes.setAttribute('aria-label','瀏覽模式');
+ for(const [v,txt] of [[false,'閱讀'],[true,'回憶']]){
+  const b=wordBtn(txt,()=>{
+   if(!!store.recall===v)return;
+   const place=anchor();
+   store.recall=v;save();
+   for(const a of modes.children)a.setAttribute('aria-pressed',a===b);
+   for(const post of [...main.children,...(paused?.posts||[])])post.updateMode?.();
+   $('right').replaceChildren();sidebar();
+   restore(place);
+   if(place.card?.isConnected&&place.card.getBoundingClientRect().bottom<head.offsetHeight+60)
+    window.scrollBy(0,place.card.getBoundingClientRect().top-head.offsetHeight);
+   toast(v?'回憶模式 · 先試寫，再看答案':'閱讀模式')
+  },'mode');
+  b.setAttribute('aria-label',txt+'模式');b.setAttribute('aria-pressed',!!store.recall===v);
+  modes.append(b)
+ }
+ return modes
+}
+function reveal(label,fill){
+ const box=disclose(label,fill,'收起答案');
+ box.classList.add('try-first');return box
+}
+function recallPhrase(p,lang){
+ const prompt=lang==='en'?'試用英文寫一句。':lang==='zh'?'試用中文寫一句。':'中英文各試寫一句。';
+ return together('cue',line(p.cue,'prompt'),line(prompt,'hint'),reveal('查看答案',v=>{
+  v.append(pair(p.zh,p.en,lang));
+  const forms=node('div','phrasebox');
+  if(lang!=='en')forms.append(patternText(p.z));
+  if(lang!=='zh')forms.append(patternText(p.e));
+  v.append(forms)
+ }))
+}
+// Short notes leave the writer to choose both the angle and the wording.
+const clues={
+ w1:['國際合作、肝癌亞型、AI 辨識','個人化治療、缺乏生物標記','多組學分析、基因變化與病情','約 560 名患者、約 15% 的腫瘤樣本、RB1','常規病理切片、辨識成本','期刊名稱、論文出處'],
+ w2:['4 月 21 日、第 33 講、林智聲','微電子研究院、高效電能轉換','電動車、數據中心、無線充電','師生及公眾、問答環節','科研人員、公眾、社會價值'],
+ w3:['11 月 1 日、大灣區科學論壇、聯合資助','宋永華、粵澳各方','澳方牽頭、聯合實驗室','合作研究、人才培養、成果轉化','資源共享、灣區創新'],
+ w4:['中藥材、眾多化合物、篩選','阿茲海默症、逐一測試','AI 平台、約 100 萬種化合物','細胞、線蟲、小鼠、兩種化合物','研發速度、人體證據','平台公開、全球研究人員'],
+ w5:['活細胞、疾病與藥物、芯片','李家明、微電子與生物醫學','磁力共振、設備體積','芯片、細胞培養、成像','原位觀察、長期變化','影像清晰度、細微結構'],
+ w6:['用電增長、供電穩定、規劃電網','電腦模擬、現有數據、AI','試驗平台、用電量變化','南方電網、內地應用、澳門支援','業界需求、技術改進','可靠程度、使用便利'],
+ w7:['澳大發展定位、跨境辦學','三所全國重點實驗室','RSKTO、資助申請','琴研院、轉化體系','澳門、橫琴、灣區'],
+ w8:['澳門大學、第 33 講、在場聽眾','大學責任、社會需要','電力電子技術、能源效率','橫琴、灣區合作','交流、致謝'],
+ w9:['空瓶、浮力、未凝固的混凝土','孫國星、微小氣泡、重量','澳門輕軌東線北段、業界試用','留言區、延伸閱讀'],
+ w10:['新聞稿、摘要、數據、圖片','出處、資助、禁發安排、週五','擬稿、核實、引述'],
+ w11:['統一流程、分工','研究團隊、傳訊人員、審核','批准、時限、試行']
+};
+function recallSlide(p,i,lang,onCover=false){
+ const s=p.slides[i];
+ const cue=onCover?line(clues[p.id][i],'prompt'):together('notes',line(lang==='en'?p.qen[i]:s[1],'prompt'),line(clues[p.id][i],'hint'));
+ return together('cue',cue,
+   reveal('查看示例',v=>v.append(pair(s[2],s[3],lang))))
+}
+function recallReading(p,fill){
+ const brief=p.cat==='um'?'用一句話向新同事解釋這個概念。':'看標題，試為一般讀者擬一句導語。';
+ return together('cue',line(brief,'prompt'),reveal(p.cat==='um'?'查看解說':'查看選文',fill))
+}
+
 function settings(){
  const place=anchor();
  const sc=sheet('閱讀設定','options');
@@ -461,20 +589,25 @@ function settings(){
   }
  });
  option('light','淺色模式',theme);
- sc.append(line('關於 Loop','label'),line('這是個人研習手帳。範文、例句及練習包含改寫或模擬內容，正式引用請查閱原文。','hint'),line(local?'喜歡、收藏及重溫清單只儲存在此瀏覽器。':'瀏覽器未能儲存清單，離開後可能會遺失紀錄。','hint'),innerLink('前往原版研習手帳 ↗','../'))
+ sc.append(line('印刷版頁碼','label'));
+ option('shortBook','使用舊版（100 頁）',()=>{
+  for(const card of [...main.children,...(paused?.posts||[])])card.querySelector('.folio')?.refresh();
+ });
+ sc.append(line('預設對應 108 頁手寫版。網上限定的文章沒有印刷頁碼。','hint'));
+ sc.append(line('關於 Loop','label'),line('這是個人研習手帳。範文、例句及練習包含改寫或模擬內容，正式引用請查閱原文。','hint'),line(local?'喜歡、收藏、重溫及留待手寫清單只儲存在此瀏覽器。':'瀏覽器未能儲存清單，離開後可能會遺失紀錄。','hint'),innerLink('前往原版研習手帳 ↗','../'))
 }
 function theme(){
  document.body.classList.toggle('light',!!store.light);
  document.querySelector('meta[name="theme-color"]').content=store.light?'#fafafa':'#101112'
 }
 function isOn(k,p){return store[k].includes(p.id)}
-const labels={like:['喜歡','取消喜歡','已加入喜歡','已取消喜歡'],save:['收藏','取消收藏','已收藏','已取消收藏'],again:['加入重溫','移出重溫','稍後再看這一則','已移出重溫']};
-const symbols={like:'heart',again:'review',save:'saved'};
+const labels={hand:['留待手寫','移出手寫清單','已加入「收藏 › 留待手寫」','已移出手寫清單'],like:['喜歡','取消喜歡','已加入喜歡','已取消喜歡'],save:['收藏','取消收藏','已收藏','已取消收藏'],again:['加入重溫','移出重溫','稍後再看這一則','已移出重溫']};
+const symbols={hand:'pen',like:'heart',again:'review',save:'saved'};
 let pending=[];
 function syncFlag(el){
  const key=el.dataset.flag,id=el.dataset.pid,b=store[key].includes(id);
  el.setAttribute('aria-pressed',b);el.setAttribute('aria-label',labels[key][+b]);el.title=labels[key][+b];
- if(el.querySelector('.action-label'))el.querySelector('.action-label').textContent=labels[key][+b];
+ if(el.querySelector('.action-label'))el.querySelector('.action-label').textContent=key==='hand'&&b?'已加入手寫':labels[key][+b];
 }
 function flag(key,p,withText=false){
  const b=button('ic action '+key,labels[key][0],ic(symbols[key],withText?20:23)+(withText?'<span class="action-label"></span>':''),()=>toggle(key,p));
@@ -490,6 +623,7 @@ function toggle(k,p){
  }
  if(!panel.open)toast(local?labels[k][on?2:3]:'暫時記錄在這頁');
  const selected=view==='review'?'again':view==='saved'?collection:'';
+ if(view==='saved'&&k!==selected&&['like','save','hand'].includes(k))refreshListHeader();
  if(k===selected&&!on){
    const update=()=>{main.querySelectorAll('[data-post="'+p.id+'"]').forEach(c=>c.remove());if(!main.children.length)render();else refreshListHeader()};
   if(panel.open)leaveSheet(update);else update();
@@ -506,7 +640,7 @@ function share(p){
 }
 function options(p){
  const sc=sheet(p.title,'options');
- sc.append(button('setting','閱讀全文',ic('book',20)+'查看整則帖文',()=>detail(p)),flag('again',p,true),flag('like',p,true),flag('save',p,true),button('setting','分享',ic('share',20)+'分享連結',()=>share(p)),button('setting','更多同類帖文',ic('next',20)+'瀏覽所有「'+topics[p.cat][0]+'」帖文',()=>{filter='';setTopic(p.cat)}));
+ sc.append(button('setting','閱讀全文',ic('book',20)+'查看整則帖文',()=>detail(p)),flag('hand',p,true),flag('again',p,true),flag('like',p,true),flag('save',p,true),button('setting','分享',ic('share',20)+'分享連結',()=>share(p)),button('setting','更多同類帖文',ic('next',20)+'瀏覽所有「'+topics[p.cat][0]+'」帖文',()=>{filter='';setTopic(p.cat)}));
 }
 function actions(p,more){
  const a=together('actions',flag('like',p),flag('again',p),iconBtn('share','分享帖文',()=>share(p)));
@@ -563,7 +697,7 @@ function detail(p){
  const sc=sheet(topics[p.cat][1]+'　·　'+p.sub,'article-dialog');
  sc.append(node('h2','long-title',p.title));
  if(p.et)sc.append(line(p.et,'long-en'));
- sc.append(actions(p));
+ sc.append(printAndPen(p),actions(p));
  if(p.cat==='read'||p.cat==='write'||p.cat==='um'||p.cat==='phrase'){
   let lang=store.lang,edit=!!p.prefer;
   const out=node('section','reader'),bar=node('div','read-controls');
@@ -591,16 +725,23 @@ function detail(p){
    if(p.cat==='write'){
     out.append(line('研習範文，部分情節及引述為寫作示範。','hint'));
     for(const [i,s] of p.slides.entries()){
-     out.append(node('h3','section-h',String(i+1).padStart(2,'0')+'　'+s[0]),line(lang==='en'?p.qen[i]:s[1],'hint'),pair(s[2],s[3],lang))
+     out.append(node('h3','section-h',String(i+1).padStart(2,'0')+'　'+s[0]));
+     if(store.recall)out.append(recallSlide(p,i,lang));
+     else out.append(line(lang==='en'?p.qen[i]:s[1],'hint'),pair(s[2],s[3],lang))
     }
    }
    if(p.cat==='phrase'){
+    if(store.recall){out.append(recallPhrase(p,lang));return}
     if(lang!=='en')out.append(patternText(p.z));
     if(lang!=='zh')out.append(patternText(p.e));
     out.append(node('h3','section-h','換你寫'),line(p.cue),node('h3','section-h','例句'),pair(p.zh,p.en,lang));
     const next=byTopic.phrase[(Number(p.id.slice(1)))%36];out.append(related([next.id]))
    }
-   if(p.cat==='um')out.append(pair(p.zh,p.en,lang))
+   if(p.cat==='um')out.append(pair(p.zh,p.en,lang));
+   if(store.recall&&(p.cat==='um'||p.cat==='read')){
+    const contents=[...out.childNodes];
+    out.replaceChildren(recallReading(p,v=>v.append(...contents)))
+   }
   }
   paint();sc.append(bar,out)
  }else if(p.cat==='quiz'){
@@ -616,11 +757,11 @@ function nonLanguage(p,expanded){
   const insert=v=>{
    v.append(node('h4','','自評'),...p.checks.map(t=>line('✓　'+t,'bullet')),node('h4','','參考寫法'),...p.answer.map(t=>line(t)),related(p.pats.map(k=>'s'+k)))
   };
-  if(expanded)insert(box);else box.append(disclose('看自評與參考寫法',insert))
+  if(expanded&&!store.recall)insert(box);else box.append(store.recall?reveal('查看自評與參考寫法',insert):disclose('看自評與參考寫法',insert))
  }else{
   p.qs.forEach((q,i)=>box.append(together('bullet',node('span','n','0'+(i+1)),line(q))));
   const insert=v=>{if(p.zh)v.append(pair(p.zh,p.en,'pair'));for(const [t,u] of p.links)v.append(innerLink(t+' ↗',u))};
-  if(expanded)insert(box);else if(p.zh||p.links.length)box.append(disclose(p.zh?'看澳大案例':'延伸閱讀',insert));
+  if(expanded&&!store.recall)insert(box);else if(p.zh||p.links.length)box.append(disclose(p.zh?'看澳大案例':'延伸閱讀',insert));
  }
  return box
 }
@@ -641,7 +782,7 @@ function card(p){
     lang=lang==='zh'?'en':lang==='en'?'pair':'zh';update();
   });
   function update(){translate.innerHTML=ic('language',17)+'<span>'+({zh:'看英文',en:'中英對照',pair:'只看中文'})[lang]+'</span>';translate.title=lang==='zh'?'顯示英文':lang==='en'?'中英對照':'顯示中文';translate.setAttribute('aria-label',translate.title);draw()}
-  post.setLanguage=v=>{lang=v;update()};
+  post.setLanguage=v=>{lang=v;update()};post.updateMode=update;
   update()
  }
  if(p.cat==='write'){
@@ -665,8 +806,8 @@ function card(p){
    headline.textContent=prompt;
    if(idx===0&&p.id==='w9'&&lang!=='en')headline.textContent='隧道也會\n「浮」起來？';
    headline.classList.toggle('smaller',prompt.length>(headline.lang==='en'?23:12));
-   story.replaceChildren(node('strong','step-name',s[0]),node('span','step-hint',idx===0?'左右滑動看全文':p.sub),button('read-more','查看完整範文','全文'+ic('chev',13),()=>detail(p)));
-   text.replaceChildren(pair(s[2],s[3],lang));frame.dataset.part=idx%2;
+   story.replaceChildren(node('strong','step-name',s[0]),node('span','step-hint',idx===0?'左右滑動看下一段':p.sub),button('read-more','查看完整範文','全文'+ic('chev',13),()=>detail(p)));
+   text.replaceChildren(store.recall?recallSlide(p,idx,lang,idx>0):pair(s[2],s[3],lang));frame.dataset.part=idx%2;
   }
   let touch=null;
   wrap.addEventListener('touchstart',ev=>{touch=ev.touches.length===1?[ev.touches[0].clientX,ev.touches[0].clientY]:null},{passive:true});
@@ -679,30 +820,33 @@ function card(p){
   translatable(()=>show(idx))
  }else if(p.cat==='phrase'){
   title();
-  const fill=node('div','phrasebox'),sample=node('div','example'),challenge=line(p.cue,'prompt');
-  body.append(fill,disclose('換個情境試寫',v=>{v.append(challenge,disclose('看例句',x=>x.append(sample),'收起例句'))},'收起提示'));
+  const area=node('div');body.append(area);
   translatable(()=>{
-    fill.replaceChildren();
-    if(lang!=='en')fill.append(patternText(p.z));
-    if(lang!=='zh')fill.append(patternText(p.e));
-    sample.replaceChildren(pair(p.zh,p.en,lang))
+   if(store.recall){area.replaceChildren(recallPhrase(p,lang));return}
+   const fill=node('div','phrasebox');
+   if(lang!=='en')fill.append(patternText(p.z));
+   if(lang!=='zh')fill.append(patternText(p.e));
+   area.replaceChildren(fill,disclose('換個情境試寫',v=>{
+    v.append(line(p.cue,'prompt'),disclose('看例句',x=>x.append(together('example',pair(p.zh,p.en,lang))),'收起例句'))
+   },'收起提示'))
   })
  }else if(p.cat==='um'){
   const h=title(),t=node('div','umcopy');
   body.append(t);
-  translatable(()=>{h.textContent=lang==='en'&&p.et?p.et:p.title;t.replaceChildren(pair(p.zh,p.en,lang))});
+  translatable(()=>{h.textContent=lang==='en'&&p.et?p.et:p.title;t.replaceChildren(store.recall?recallReading(p,v=>v.append(pair(p.zh,p.en,lang))):pair(p.zh,p.en,lang))});
  }else if(p.cat==='read'){
   const h=title(),t=node('div','extract'),[zh,en]=shortRef(p);
   body.append(t);
   const more=wordBtn('閱讀全文','', 'read-more');
   more.onclick=()=>detail(p);more.innerHTML=(p.edited?'全文與版本對照':'閱讀全文')+ic('chev',15);
   const meta=together('ref-meta',node('span','hint',p.prefer?'編輯版節錄':'原文節錄'),more);
-  body.append(meta);translatable(()=>{h.textContent=lang==='en'?p.et:p.title;t.replaceChildren(pair(zh,en,lang))})
+  body.append(meta);translatable(()=>{h.textContent=lang==='en'?p.et:p.title;t.replaceChildren(store.recall?recallReading(p,v=>v.append(pair(zh,en,lang))):pair(zh,en,lang))})
  }else{
-  title();body.append(nonLanguage(p,false))
+  title();body.append(nonLanguage(p,false));
+  if(p.cat==='pen'||p.cat==='tips')post.updateMode=()=>body.lastChild.replaceWith(nonLanguage(p,false))
  }
  const a=actions(p,translate);
- post.append(a);
+ post.append(printAndPen(p),a);
  body.addEventListener('dblclick',ev=>{
    if(ev.target.closest('button,a,summary')||window.getSelection()?.toString())return;
    if(!isOn('like',p))toggle('like',p);
@@ -711,25 +855,33 @@ function card(p){
  return post
 }
 function buildDeck(){
- const channels=filter?[filter]:tagKeys;
- const pool=channels.map(cat=>shuffled(byTopic[cat]));
- let result=[],last='';
- while(pool.some(g=>g.length)){
-  const round=shuffled(pool.filter(g=>g.length));
-  if(round.length>1&&round[0][0].cat===last)round.push(round.shift());
-  for(const s of round){let p=s.pop();result.push(p);last=p.cat}
+ const recent=store.seen.slice(-(randomised?7:30));
+ // Weave two examples and two patterns through every five other posts.
+ // Finish the other topics once per cycle, without repeating the smaller ones.
+ const first=!filter&&firstTime&&!randomised&&cycles===0;
+ const opening=first?['w9','q2','s8','r64010','w5','04B','s14','u2','f3']:[];
+ const result=opening.map(id=>lookup.get(id));
+ const historyIDs=[...recent,...opening];
+ function batch(k,initial){
+  const all=byTopic[k],avoid=new Set(historyIDs.filter(id=>lookup.get(id)?.cat===k).slice(-Math.floor(all.length/2)));
+  const pool=shuffled(all).filter(p=>!initial||!opening.includes(p.id));
+  return [...pool.filter(p=>!avoid.has(p.id)),...pool.filter(p=>avoid.has(p.id))]
  }
- if(!randomised&&firstTime&&!filter&&cycles===0){
-  const ids=['w9','q2','s8','r64010','04B','u2','f3','w5','q4','s14'];
-  result=[...ids.map(id=>lookup.get(id)),...result.filter(p=>!ids.includes(p.id))]
- }else{
-  const recent=new Set(store.seen.slice(-Math.min(randomised?7:30,Math.floor(result.length/2))));
-  const fresh=result.filter(p=>!recent.has(p.id));
-  if(!filter){
-   const i=fresh.findIndex(p=>p.cat==='write');
-   if(i>0)fresh.unshift(fresh.splice(i,1)[0]);
-  }
-  result=[...fresh,...result.filter(p=>recent.has(p.id))];
+ if(filter)return batch(filter,true);
+ const pools=new Map(tagKeys.map(k=>[k,batch(k,true)]));
+ const others=tagKeys.filter(k=>k!=='write'&&k!=='phrase');
+ // Stagger topics by the number of posts in each, then vary the order within a round.
+ const slots=others.flatMap(k=>pools.get(k).map((p,i,a)=>({k,at:(i+Math.random())/a.length}))).sort((a,b)=>a.at-b.at);
+ function take(k){
+  if(!pools.get(k).length)pools.set(k,batch(k,false));
+  const p=pools.get(k).shift();historyIDs.push(p.id);result.push(p)
+ }
+ for(let i=0;i<slots.length;i+=5){
+  const other=shuffled(slots.slice(i,i+5)).map(s=>s.k);
+  const lead=i&&Math.random()<.5?'phrase':'write',alt=lead==='phrase'?'write':'phrase';
+  const mix=[lead,other[0],alt,other[1],lead,other[2],alt,other[3]];
+  mix.splice(pick([1,3,5,7]),0,other[4]);
+  mix.filter(Boolean).forEach(take)
  }
  return result
 }
@@ -776,9 +928,9 @@ function navHead(){
  if(view==='home'){
   const group=together('header-controls',iconBtn('language','切換帖文語言',()=>language(({zh:'en',en:'pair',pair:'zh'})[store.lang],true)),iconBtn('prefs','閱讀設定',settings));
   const t=filter?button('filter-name',topics[filter][0]+'，返回推薦',ic('back',18)+topics[filter][0],()=>setTopic('')):node('h1','','為你推薦');
-  head.append(brand(),t,group)
+  head.append(brand(),t,modeSwitch(),group)
  }else{
-  head.append(iconBtn('back','返回首頁',()=>nav('home'),'ic go-home'),node('h1','',pathsNav.find(n=>n[0]===view)[1]),iconBtn('prefs','閱讀設定',settings))
+  head.append(iconBtn('back','返回首頁',()=>nav('home'),'ic go-home'),node('h1','',pathsNav.find(n=>n[0]===view)[1]),modeSwitch(),iconBtn('prefs','閱讀設定',settings))
  }
  document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===view?'page':'false'));
 }
@@ -816,14 +968,14 @@ function refreshListHeader(){
  section.replaceChildren();
  if(view==='saved'){
   const a=together('segment');
-  for(const [k,t] of [['save','已收藏'],['like','喜歡']]){
-   const b=wordBtn(t+' '+store[k].length,()=>{collection=k;render()},'');
+  for(const [k,t] of [['save','已收藏'],['like','喜歡'],['hand','留待手寫']]){
+   const b=wordBtn(t+' '+store[k].length,()=>{collection=k;render()},'');b.dataset.list=k;
    b.setAttribute('aria-pressed',collection===k);a.append(b)
   }
   section.append(a)
  }
  if(store[current].length){
-  section.append(together('list-meta',line(view==='review'?'想再看一次的帖文。重溫後再按一下循環圖示即可移除。':'只儲存在此瀏覽器。','hint'),button('compact','打亂次序',ic('shuffle',18)+'打亂',()=>{let cards=shuffled([...main.children]);main.replaceChildren(...cards)})))
+  section.append(together('list-meta',line(view==='review'?'想再看一次的帖文。重溫後再按一下循環圖示即可移除。':current==='hand'?'按頁碼找題目。寫完再按鉛筆移除。':'只儲存在此瀏覽器。','hint'),button('compact','打亂次序',ic('shuffle',18)+'打亂',()=>{let cards=shuffled([...main.children]);main.replaceChildren(...cards)})))
  }
 }
 function render(){
@@ -855,7 +1007,7 @@ function render(){
  else{
   refreshListHeader();const k=view==='saved'?collection:'again';
   let entries=store[k].map(id=>lookup.get(id)).filter(Boolean);
-  if(!entries.length)main.append(k==='again'?empty('留待下次重溫','在帖文下方按循環圖示，便能在這裏重看。','review'):k==='like'?empty('還沒有喜歡的帖文','按一下心形圖示，把喜歡的句子留在這裏。','heart'):empty('隨手收藏','按帖文右下角的書籤，隨時回來翻閱。','saved'));
+  if(!entries.length)main.append(k==='hand'?empty('留待手寫','按帖文下方的鉛筆，把想用紙筆練習的內容放在這裏。','pen'):k==='again'?empty('留待下次重溫','在帖文下方按循環圖示，便能在這裏重看。','review'):k==='like'?empty('還沒有喜歡的帖文','按一下心形圖示，把喜歡的句子留在這裏。','heart'):empty('隨手收藏','按帖文右下角的書籤，隨時回來翻閱。','saved'));
   else for(const p of entries)main.append(card(p))
  }
 }
@@ -864,9 +1016,11 @@ function sidebar(){
  const sh=$('right'),quick=node('section','quick'),quote=node('div','spot'),extra=node('div','picks');
  function pickSentence(init){
   const d=new Date(),i=init?(d.getFullYear()+d.getMonth()*31+d.getDate())%36:(quick.index+1)%36;quick.index=i;
-  const p=byTopic.phrase[i];let flip=false;
-  const flipBtn=button('flip','翻看另一種語言','',()=>{flip=!flip;paint()});
+  const p=byTopic.phrase[i];let flip=false,concealed=!!store.recall;
+  const flipBtn=button('flip','翻看另一種語言','',()=>{if(concealed)concealed=false;else flip=!flip;paint()});
   function paint(){
+   flipBtn.setAttribute('aria-label',concealed?'查看答案':'翻看另一種語言');
+   if(concealed){flipBtn.replaceChildren(line(p.cue),together('flipbottom',node('span','','查看答案'),graphic('i','',ic('down',17))));return}
    const t=line(flip?p.en:p.zh);flipBtn.replaceChildren(t,together('flipbottom',node('span','',flip?'看中文':'看英文'),graphic('i','',ic('language',17))));
   }
   paint();quote.replaceChildren(together('quotetop',node('span','',p.label),graphic('i','',ic('spark',24))),flipBtn)
